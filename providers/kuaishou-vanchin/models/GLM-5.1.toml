@@ -12,6 +12,9 @@ notes = "文档原文：上下文200K、最大输入-、最大输出128K（按1K
 [capabilities]
 reasoning = { supported = true }
 
+[limit]
+context = 204_800
+
 [cost.text.input]
 price = 0.89742479
 
