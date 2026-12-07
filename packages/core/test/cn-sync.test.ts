@@ -62,6 +62,13 @@ test("volcengine: only the 在线推理（常规） table, continuation rows, pe
   expect(volcengine.resolveLocalID!({ id: "deepseek-v4-pro-preview" }, ids)).toBeUndefined();
 });
 
+test("volcengine: header cells with spaces around （非音频） (doc layout of 2026-12)", () => {
+  const md = VOLC.replace("|输入(非音频)<br><br>元/M token |", "|<br>输入<br><br>（非音频）<br><br>元/M token<br> |").replace("|缓存命中(非音频)<br><br>元/M token |", "|<br>缓存命中<br><br>（非音频）<br><br>元/M token<br> |");
+  expect(md).not.toBe(VOLC);
+  const models = volcengine.parseModels(md).map((g) => volcengine.translateModel(g)!);
+  expect(models[0]!.price_cny).toMatchObject({ input: 3.2, output: 16, cache_read: 0.64 });
+});
+
 const ZHIPU = `## 语言模型
 
 | 模型名称 | 上下文 | 输入单价（元/百万 Tokens） | 输出单价（元/百万 Tokens） | 缓存存储（元/百万 Tokens/小时） | 缓存命中（元/百万 Tokens） |

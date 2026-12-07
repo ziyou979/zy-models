@@ -29,8 +29,8 @@ export function volcRows(md: string): VolcRow[] {
   const h = table.header;
   const name = col(h, /模型名称/);
   const cond = col(h, /条件/);
-  const input = col(h, /^输入[（(]非音频[)）]/);
-  const cache = col(h, /^缓存命中[（(]非音频[)）]/);
+  const input = col(h, /^输入\s*[（(]\s*非音频\s*[)）]/);
+  const cache = col(h, /^缓存命中\s*[（(]\s*非音频\s*[)）]/);
   const output = col(h, /^输出/);
   return table.rows.map((r) => ({
     name: r[name]!,
