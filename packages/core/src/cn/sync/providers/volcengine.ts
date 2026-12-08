@@ -20,18 +20,30 @@ export interface VolcRow {
 
 const col = (header: string[], re: RegExp) => header.findIndex((h) => re.test(h));
 
-/** Rows of the 大语言模型 › 在线推理（常规） table. */
+/** Header cell without spaces and brackets: "<br>输入<br>（非音频）<br>元/M token" and "输入 非音频 元/M token" → "输入非音频元/Mtoken". */
+const compact = (h: string) => h.replace(/[\s（）()]/g, "");
+
+/** The non-audio price column of a kind ("输入" / "缓存命中"), however the doc brackets or spaces 非音频; a table with no audio split takes the plain column. */
+function textColumn(header: string[], kind: string) {
+  const cells = header.map(compact);
+  const nonAudio = cells.findIndex((h) => h.startsWith(`${kind}非音频`));
+  if (nonAudio >= 0) return nonAudio;
+  return cells.findIndex((h) => h.startsWith(kind) && !h.includes("音频"));
+}
+
+/** Rows of the 大语言模型 › 在线推理（常规） table. Throws when the table is there but its price columns can't be found, so a header change is named in the error. */
 export function volcRows(md: string): VolcRow[] {
   const table = markdownTables(md).find(
-    (t) => t.headings.some((h) => /大语言模型/.test(h)) && t.headings.some((h) => /^在线推理（常规）$/.test(h)) && col(t.header, /模型名称/) >= 0,
+    (t) => t.headings.some((h) => /大语言模型/.test(h)) && t.headings.some((h) => /^在线推理\s*[（(]\s*常规\s*[)）]$/.test(h)) && col(t.header, /模型名称/) >= 0,
   );
   if (table === undefined) return [];
   const h = table.header;
   const name = col(h, /模型名称/);
   const cond = col(h, /条件/);
-  const input = col(h, /^输入\s*[（(]\s*非音频\s*[)）]/);
-  const cache = col(h, /^缓存命中\s*[（(]\s*非音频\s*[)）]/);
-  const output = col(h, /^输出/);
+  const input = textColumn(h, "输入");
+  const cache = textColumn(h, "缓存命中");
+  const output = h.map(compact).findIndex((c) => c.startsWith("输出"));
+  if (input < 0 || output < 0) throw new Error(`火山方舟: 在线推理（常规） table has no 输入(非音频)/输出 column — header changed: ${JSON.stringify(h)}`);
   return table.rows.map((r) => ({
     name: r[name]!,
     condition: cond >= 0 ? r[cond] ?? "" : "",
@@ -41,11 +53,18 @@ export function volcRows(md: string): VolcRow[] {
   }));
 }
 
+/** The price doc markdown with the LLM section and at least one later top-level section (so the LLM tables are not cut off). */
+export function looksComplete(md: string) {
+  const llm = md.search(/^#\s+大语言模型\s*$/m);
+  return llm >= 0 && /^#\s+\S/m.test(md.slice(llm + 1).replace(/^#\s+大语言模型.*$/m, ""));
+}
+
 const VARIANT: Record<string, string> = { 正式版: "ga", 经济版: "economy", 预览版: "preview" };
 
-/** "deepseek-v4-pro 正式版" → "deepseek-v4-pro-ga"; "doubao-seed-2.1-pro" → "doubao-seed-2-1-pro". */
+/** "deepseek-v4-pro 正式版" / "DeepSeek-V4-Pro正式版" → "deepseek-v4-pro-ga"; "doubao-seed-2.1-pro" → "doubao-seed-2-1-pro". */
 export function volcKey(name: string) {
-  const [base, ...rest] = name.trim().split(/\s+/);
+  const spaced = name.trim().replace(new RegExp(`\\s*(${Object.keys(VARIANT).join("|")})`, "g"), " $1");
+  const [base, ...rest] = spaced.trim().split(/\s+/);
   const suffix = rest.map((r) => VARIANT[r] ?? r).join("-");
   return [base!.toLowerCase().replace(/\./g, "-"), suffix].filter(Boolean).join("-");
 }
@@ -72,7 +91,15 @@ export const volcengine = {
     "不含：上下文与最大输出、模态、能力、思考参数、低延迟/低优/批量价格",
   ],
   async fetchModels() {
-    return fetchText(SOURCE);
+    // An anti-bot page or a cut-off body comes back as HTTP 200 too: refetch a
+    // few times, then fail naming the fetch (not the layout) as the cause.
+    let text = "";
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      text = await fetchText(SOURCE);
+      if (looksComplete(text)) return text;
+      if (attempt < 3) await Bun.sleep(5000 * attempt);
+    }
+    throw new Error(`火山方舟: ${SOURCE} did not return the full price doc after 3 tries (${text.length} chars, starts ${JSON.stringify(text.slice(0, 80))}) — blocked or truncated`);
   },
   parseModels(raw) {
     const byName = new Map<string, VolcRow[]>();

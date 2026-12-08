@@ -1,11 +1,13 @@
 // zy-models CN sync: parser and matching rules (offline, fixed fixtures).
 import { expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 
 import { sameLabel } from "../src/cn/sync/index.js";
 import { markdownTables, priceCell } from "../src/cn/sync/parse.js";
 import { qiniuPrice } from "../src/cn/sync/providers/qiniu.js";
 import { sfPrice } from "../src/cn/sync/providers/siliconflow.js";
-import { volcengine, volcKey, volcRows } from "../src/cn/sync/providers/volcengine.js";
+import { looksComplete, volcengine, volcKey, volcRows } from "../src/cn/sync/providers/volcengine.js";
 import { zhipu, zhipuRows } from "../src/cn/sync/providers/zhipu.js";
 import { ppio } from "../src/cn/sync/providers/ppio.js";
 import { deepseek, deepseekSize, OFF_PEAK_WHEN } from "../src/cn/sync/providers/deepseek.js";
@@ -67,6 +69,35 @@ test("volcengine: header cells with spaces around （非音频） (doc layout of
   expect(md).not.toBe(VOLC);
   const models = volcengine.parseModels(md).map((g) => volcengine.translateModel(g)!);
   expect(models[0]!.price_cny).toMatchObject({ input: 3.2, output: 16, cache_read: 0.64 });
+});
+
+test("volcengine: real doc of 2026-12-08 — headers without brackets around 非音频, variant glued to the name", () => {
+  // Trimmed copy of https://docs.volcengine.com/docs/zh/ark/model-pricing.md as served on 2026-12-08.
+  const md = readFileSync(path.join(import.meta.dirname, "cn-fixtures/volcengine-pricing-2026-12-08.md"), "utf8");
+  expect(looksComplete(md)).toBe(true);
+  const models = volcengine.parseModels(md).map((g) => volcengine.translateModel(g)!);
+  expect(models.map((m) => m.id)).toEqual([
+    "doubao-seed-evolving",
+    "doubao-seed-2-0-pro",
+    "doubao-seed-translation",
+    "deepseek-v4-1-flash",
+    "deepseek-v4-1-flash-economy",
+    "deepseek-v4-pro-ga",
+  ]);
+  // 输入(非音频) / 缓存命中(非音频), not the 音频 columns or 缓存存储.
+  expect(models[0]!.price_cny).toMatchObject({ input: 6, output: 30, cache_read: 1.2 });
+  expect(models[1]!.price_cny!.tiers!.map((t) => t.input)).toEqual([3.2, 4.8, 9.6]);
+  expect(models[2]!.price_cny).toMatchObject({ input: 1.2, output: 3.6, cache_read: undefined });
+  expect(models[4]!.price_cny).toMatchObject({ input: 1.6, output: 6.4, cache_read: 0.032 });
+  expect(volcKey("DeepSeek-V4-Pro正式版")).toBe("deepseek-v4-pro-ga");
+  expect(volcKey("deepseek-v4-pro 正式版")).toBe("deepseek-v4-pro-ga");
+});
+
+test("volcengine: a header change is named, not parsed as 0 models; cut-off or non-doc bodies are flagged", () => {
+  expect(() => volcRows(VOLC.replace("|输入(非音频)<br><br>元/M token |", "|单价<br><br>元/M token |"))).toThrow(/header changed/);
+  expect(looksComplete(VOLC)).toBe(false); // ends inside the LLM section
+  expect(looksComplete(`${VOLC}\n# 视频生成模型\n`)).toBe(true);
+  expect(looksComplete("<!DOCTYPE html><html>验证</html>")).toBe(false);
 });
 
 const ZHIPU = `## 语言模型
