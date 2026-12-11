@@ -295,7 +295,7 @@
 - zhipuai/glm-4.5-air limit.context: 上游 131072 / 研究 128000（同一标称值，沿用上游）
 - zhipuai/glm-4.5-air limit.output: 上游 98304 / 研究 96000（同一标称值，沿用上游）
 
-## 新增 provider 模型文件（315）
+## 新增 provider 模型文件（316）
 
 - ai360/360zhinao/360zhinao-pro → base_model 360/360zhinao-pro
 - ai360/360zhinao-turbo-32k-agent → base_model 360/360zhinao-turbo-32k-agent
@@ -612,6 +612,7 @@
 - youdao/minimax-m3.1-flash → base_model minimax/MiniMax-M3.1-Flash
 - youdao/mimo-v2.5-pro → base_model xiaomi/mimo-v2.5-pro
 - youdao/hy4 → base_model tencent/hy4
+- zhipuai/glm-5.4 → base_model zhipuai/glm-5.4
 
 ## 新增 lab 模型文件（31）
 
@@ -809,4 +810,4 @@
 - research/paratera.json: 无可导入模型，平台 paratera 暂不建立
 - skywork: 所有模型均因缺上下文且无对应 lab 模型而跳过，平台暂不建立
 
-overlay 文件数：140
+overlay 文件数：143

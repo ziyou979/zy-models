@@ -373,5 +373,6 @@
   "providers/youdao/models/qwen3.7-plus.toml",
   "providers/youdao/models/qwen3.8-flash.toml",
   "providers/youdao/models/qwen3.8-max.toml",
-  "providers/youdao/provider.toml"
+  "providers/youdao/provider.toml",
+  "providers/zhipuai/models/glm-5.4.toml"
 ]
