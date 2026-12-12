@@ -13,6 +13,9 @@ notes = "协议: openai-chat, anthropic-messages；官方广场限速 RPM 10000 
 [capabilities]
 reasoning = { supported = true }
 
+[limit]
+output = 512_000
+
 [cost.text.input]
 price = 0.1495708
 

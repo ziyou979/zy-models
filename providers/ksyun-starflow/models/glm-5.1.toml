@@ -12,6 +12,9 @@ notes = "批量推理 输入3/输出12 元/百万；cache_write 为 5min 写入�
 [capabilities]
 reasoning = { supported = true }
 
+[limit]
+context = 204_800
+
 [cost.text.input]
 price = 0.89742479
 
