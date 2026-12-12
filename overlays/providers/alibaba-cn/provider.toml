@@ -3,3 +3,47 @@ name_zh = "阿里云百炼"
 region = "cn"
 pricing_page = "https://help.aliyun.com/zh/model-studio/model-pricing"
 notes = "price_cny 取华北2（北京）原价；price_usd_intl 取国际站新加坡（International 部署范围）美元价（https://www.alibabacloud.com/help/en/model-studio/model-pricing）。中文价格页把新加坡价折成人民币（如 qwen3.8-max 14.988/44.965 元），未采用。阶梯按单次请求输入 token 总量整体定档（K=1000、M=1000000）。缓存：隐式缓存命中通常按输入单价 20%，显式缓存创建 125%、命中 10%；qwen3.8-max 与 qwen3.8-flash 为例外（比例不同、以控制台为准），故各模型 cache_read 除官方明列者（kimi-k3.1-pro 1.3 元、qwen3.8-omni-flash 0.1 元）外写 null。Batch 半价（部分模型）。新开通 90 天内北京地域多数新模型各有 100 万 token 免费额度。思考：Qwen3.5 及以后的 Plus/Max/Flash 均为混合思考、默认开启，用 enable_thinking 开关，thinking_budget 限制思考长度（不是档位）；qwen4-max-preview 用 reasoning_effort=low/medium/xhigh（默认 xhigh），且 max_tokens 起含思考与回答总量、preserve_thinking 默认开；glm-5.3 仅思考；kimi-k3.1-pro 在百炼文档中写“混合思考、默认开启”（与月之暗面官方“始终思考”不一致），kimi/kimi-k3.1-pro 等月之暗面直供版本为仅思考；kimi-k3.1-pro、kimi-k3 不支持 thinking_budget。qwen4-max-preview 仅 Token Plan 可用，预览期至 2026-11-25 24:00 后下线，无按量价。百炼 deepseek-v4-pro（非 0813 快照）按 12/24 元固定价，与 deepseek-v4-pro-0813 峰谷价不同，未单列。三方直供模型（如 kimi/kimi-k3.1-pro-highspeed、ZHIPU/GLM-5.3-Flash 等）仅中国站北京地域可用，需在控制台开通。地域：北京（cn）、新加坡（intl）、美国弗吉尼亚、德国法兰克福、日本东京、中国香港；API Key 按地域绑定，跨地域调用返回 401。推荐迁移至业务空间专属域名 {WorkspaceId}.<region>.maas.aliyuncs.com，旧域名 dashscope.aliyuncs.com / dashscope-intl.aliyuncs.com 仍可用。qwen3.8-max 等 max output 128k 取自“图像与视频参数”表；qwen3.7-flash 64k 取自旧版表。release_date 官方未给出（快照名中的日期见 aliases）。"
+
+[[plans]]
+id = "token-plan-lite"
+name_zh = "百炼 Token Plan 个人版 Lite"
+price_cny_month = 39
+base_url = "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"
+protocol = "openai-chat"
+models = ["auto", "qwen4-max-preview", "qwen3.8-max", "qwen3.8-flash", "qwen3.7-max", "qwen3.7-plus", "qwen3.6-flash", "deepseek-v4.1-flash", "deepseek-v4.1-flash-1017", "deepseek-v4-pro", "deepseek-v4-pro-0813", "deepseek-v4-flash-0731", "glm-5.3", "glm-5.2", "decision-model-preview"]
+quota_note = "每月 20,000 Credits；新用户限时 19.5 元/月（至 2026-11-30）。 以 Credits 计量，每月限额（9 月 22 日起取消周限额），用量包 100 元/20,000 Credits，最多 5 个。仅华北2（北京）。Anthropic 端点 https://token-plan.cn-beijing.maas.aliyuncs.com/apps/anthropic ；Key 以 sk-sp- 开头。限时夜间折扣：每晚 22:00-次日 08:00 qwen3.8-max/qwen3.8-flash 4 折，DeepSeek V4 系列 5 折；qwen4-max-preview 预览期（11/11-11/25）Credits 低至 2 折、夜间再 4 折。"
+usage_restriction = "订阅套餐额度仅限在官方支持的编程工具 / Agent 中交互使用，禁止当作普通 API（自建应用、批量或程序化调用）使用；违规可能被限流或封禁。具体条款见 sources。"
+sources = ["https://help.aliyun.com/zh/model-studio/token-plan-personal-overview"]
+
+[[plans]]
+id = "token-plan-essential"
+name_zh = "百炼 Token Plan 个人版 Essential"
+price_cny_month = 79
+base_url = "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"
+protocol = "openai-chat"
+models = ["auto", "qwen4-max-preview", "qwen3.8-max", "qwen3.8-flash", "qwen3.7-max", "qwen3.7-plus", "qwen3.6-flash", "deepseek-v4.1-flash", "deepseek-v4.1-flash-1017", "deepseek-v4-pro", "deepseek-v4-pro-0813", "deepseek-v4-flash-0731", "glm-5.3", "glm-5.2", "decision-model-preview"]
+quota_note = "每月 45,000 Credits；新用户限时 39.5 元/月（至 2026-11-30）。 以 Credits 计量，每月限额（9 月 22 日起取消周限额），用量包 100 元/20,000 Credits，最多 5 个。仅华北2（北京）。Anthropic 端点 https://token-plan.cn-beijing.maas.aliyuncs.com/apps/anthropic ；Key 以 sk-sp- 开头。限时夜间折扣：每晚 22:00-次日 08:00 qwen3.8-max/qwen3.8-flash 4 折，DeepSeek V4 系列 5 折；qwen4-max-preview 预览期（11/11-11/25）Credits 低至 2 折、夜间再 4 折。"
+usage_restriction = "订阅套餐额度仅限在官方支持的编程工具 / Agent 中交互使用，禁止当作普通 API（自建应用、批量或程序化调用）使用；违规可能被限流或封禁。具体条款见 sources。"
+sources = ["https://help.aliyun.com/zh/model-studio/token-plan-personal-overview"]
+
+[[plans]]
+id = "token-plan-standard"
+name_zh = "百炼 Token Plan 个人版 Standard"
+price_cny_month = 139
+base_url = "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"
+protocol = "openai-chat"
+models = ["auto", "qwen4-max-preview", "qwen3.8-max", "qwen3.8-flash", "qwen3.7-max", "qwen3.7-plus", "qwen3.6-flash", "deepseek-v4.1-flash", "deepseek-v4.1-flash-1017", "deepseek-v4-pro", "deepseek-v4-pro-0813", "deepseek-v4-flash-0731", "glm-5.3", "glm-5.2", "decision-model-preview"]
+quota_note = "每月 80,000 Credits，赠 Harness 权益。 以 Credits 计量，每月限额（9 月 22 日起取消周限额），用量包 100 元/20,000 Credits，最多 5 个。仅华北2（北京）。Anthropic 端点 https://token-plan.cn-beijing.maas.aliyuncs.com/apps/anthropic ；Key 以 sk-sp- 开头。限时夜间折扣：每晚 22:00-次日 08:00 qwen3.8-max/qwen3.8-flash 4 折，DeepSeek V4 系列 5 折；qwen4-max-preview 预览期（11/11-11/25）Credits 低至 2 折、夜间再 4 折。"
+usage_restriction = "订阅套餐额度仅限在官方支持的编程工具 / Agent 中交互使用，禁止当作普通 API（自建应用、批量或程序化调用）使用；违规可能被限流或封禁。具体条款见 sources。"
+sources = ["https://help.aliyun.com/zh/model-studio/token-plan-personal-overview"]
+
+[[plans]]
+id = "token-plan-pro"
+name_zh = "百炼 Token Plan 个人版 Pro"
+price_cny_month = 312
+base_url = "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"
+protocol = "openai-chat"
+models = ["auto", "qwen4-max-preview", "qwen3.8-max", "qwen3.8-flash", "qwen3.7-max", "qwen3.7-plus", "qwen3.6-flash", "deepseek-v4.1-flash", "deepseek-v4.1-flash-1017", "deepseek-v4-pro", "deepseek-v4-pro-0813", "deepseek-v4-flash-0731", "glm-5.3", "glm-5.2", "decision-model-preview"]
+quota_note = "每月 200,000 Credits，赠 Harness 权益，并发 Agent 6-8 个。 以 Credits 计量，每月限额（9 月 22 日起取消周限额），用量包 100 元/20,000 Credits，最多 5 个。仅华北2（北京）。Anthropic 端点 https://token-plan.cn-beijing.maas.aliyuncs.com/apps/anthropic ；Key 以 sk-sp- 开头。限时夜间折扣：每晚 22:00-次日 08:00 qwen3.8-max/qwen3.8-flash 4 折，DeepSeek V4 系列 5 折；qwen4-max-preview 预览期（11/11-11/25）Credits 低至 2 折、夜间再 4 折。"
+usage_restriction = "订阅套餐额度仅限在官方支持的编程工具 / Agent 中交互使用，禁止当作普通 API（自建应用、批量或程序化调用）使用；违规可能被限流或封禁。具体条款见 sources。"
+sources = ["https://help.aliyun.com/zh/model-studio/token-plan-personal-overview"]

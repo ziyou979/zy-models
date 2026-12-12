@@ -10,6 +10,9 @@ notes = "文档原文：上下文 200K、最大输出 128K tokens。按量单价
 [capabilities]
 reasoning = { supported = true }
 
+[limit]
+context = 204_800
+
 [limit_label]
 context = "200K"
 output = "128K"

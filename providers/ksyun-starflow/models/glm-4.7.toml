@@ -13,6 +13,9 @@ notes = "批量推理 输入1/输出4 元/百万；价格表上下文 200k，模
 [capabilities]
 reasoning = { supported = true, toggle = true, default = { type = "toggle", value = true } }
 
+[limit]
+context = 204_800
+
 [cost.text.input]
 price = 0.2991416
 
