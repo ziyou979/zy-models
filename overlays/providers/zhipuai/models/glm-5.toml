@@ -24,3 +24,6 @@ cache_read = 1.5
 [reasoning_default]
 value = "on"
 source = "https://docs.bigmodel.cn/cn/guide/capabilities/thinking"
+
+[limit]
+context = 200_000

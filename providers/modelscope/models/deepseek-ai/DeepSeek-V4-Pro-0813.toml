@@ -1,11 +1,36 @@
-# Imported from research/modelscope.json by scripts/import-research.ts (checked 2026-11-13)
-# Source: https://api-inference.modelscope.cn/v1/models
-# Source: https://modelscope.cn/docs/model-service/API-Inference/intro
+# ModelScope API inference.
+# Sources (live-checked 2026-12-01 on https://api-inference.modelscope.cn/v1, on this host's
+# sibling DeepSeek V4.1 Flash 1017):
+# - Toggle: enable_thinking true|false (default on)
+# - Effort: reasoning_effort = low|high honoured (checked live); max per DeepSeek's
+#   native levels (https://api-docs.deepseek.com/guides/thinking_mode);
+#   "none" also accepted on the wire (turns thinking off)
+# - DeepSeek's native thinking.type does not route through this gateway; the
+#   Qwen-style enable_thinking does
+# - Reasoning streams as `reasoning_content`; replay it on multi-turn requests
+# - tool_choice auto|none|named, response_format json_object and
+#   stream_options.include_usage usage chunk (checked live on this model)
+# The OpenAI Responses API is also served on this gateway
+# (POST /v1/responses, checked live 2026-12-01).
+# Cost is free-tier quota (no public USD per-token rate).
 schema = 2
 base_model = "deepseek/deepseek-v4-pro-0813"
-sources = ["https://api-inference.modelscope.cn/v1/models", "https://modelscope.cn/docs/model-service/API-Inference/intro"]
-checked_at = "2026-11-13"
-notes = "计费：免费 API-Inference，按魔粒扣减（轻量 0.5 / 主流 1 / 旗舰 2 魔粒/次，具体档位在模型页代码范例旁『预计魔粒扣减』显示，公开接口未提供），非人民币计价"
 
 [capabilities]
-reasoning = { supported = true }
+tools = { supported = true, choice = ["auto", "none", "tool"] }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
+structured_output = true
+stream_usage = true
+
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
+
+
+[cost.text.input]
+price = 0
+
+[cost.text.output]
+price = 0

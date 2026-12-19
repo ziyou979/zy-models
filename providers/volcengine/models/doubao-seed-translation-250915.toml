@@ -1,20 +1,19 @@
-# Imported from research/volcengine.json by scripts/import-research.ts (checked 2026-11-12)
-# Source: https://www.volcengine.com/docs/82379/1330310
-# Source: https://www.volcengine.com/docs/82379/1544106
-# Prices: CNY per 1M tokens from the official pricing page, converted to USD (rate 6.685797 CNY/USD, 2026-11-12, https://open.er-api.com/v6/latest/USD).
-# CNY: input 1.2, output 3.6
+# Model ID, limits and capabilities: https://ark.volcengine.com/region:cn-beijing/docs/model-list.md (accessed 2026-11-28);
+#   not called live (no Ark key).
+# API: Responses only. The model card and the release note both point to POST /api/v3/responses, with the
+#   languages passed as input_text.translation_options (target_language required, source_language optional):
+#   https://ark.volcengine.com/models/doubao-seed-translation.md
+# CNY list prices (在线推理（常规）): https://ark.volcengine.com/region:cn-beijing/docs/model-pricing.md (accessed 2026-11-28):
+#   CNY 1.20 input / 3.60 output per M tokens, no online cache price.
+# CNY→USD rate: 6.670928, 2026-11-28, source: https://open.er-api.com/v6/latest/USD
 schema = 2
 base_model = "bytedance-seed/seed-translation"
-sources = ["https://www.volcengine.com/docs/82379/1330310", "https://www.volcengine.com/docs/82379/1544106"]
-checked_at = "2026-11-12"
-notes = "翻译增强模型；批量推理 0.6/1.8（缓存 0.24）。"
+
+[api.responses]
+sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }
 
 [cost.text.input]
-price = 0.17948496
+price = 0.17989
 
 [cost.text.output]
-price = 0.53845488
-
-[cost_cny]
-input = 1.2
-output = 3.6
+price = 0.53966
