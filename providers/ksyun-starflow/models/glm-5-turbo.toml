@@ -11,6 +11,9 @@ checked_at = "2026-11-13"
 [capabilities]
 reasoning = { supported = true }
 
+[limit]
+context = 204_800
+
 [cost.text.input]
 price = 0.747854
 

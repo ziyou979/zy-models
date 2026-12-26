@@ -12,6 +12,9 @@ notes = "上下文取平台 maxContextLength=200000（十进制原值）；最�
 [capabilities]
 reasoning = { supported = true }
 
+[limit]
+context = 200_000
+
 [cost.text.input]
 price = 0.89742479
 

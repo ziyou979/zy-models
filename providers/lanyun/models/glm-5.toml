@@ -8,3 +8,6 @@ notes = "API 返回 max_output_tokens=204800，与 context_size 相同（全平�
 
 [capabilities]
 reasoning = { supported = true }
+
+[limit]
+context = 204_800
