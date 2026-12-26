@@ -4,7 +4,7 @@
 # Prices: CNY per 1M tokens from the official pricing page, converted to USD (rate 6.685797 CNY/USD, 2026-11-12, https://open.er-api.com/v6/latest/USD).
 # CNY: input 1, output 2, cache_read 0.02
 schema = 2
-base_model = "deepseek/deepseek-v4.1-flash-1017"
+base_model = "deepseek/deepseek-v4.1-flash-1214"
 sources = ["https://ai.360.com/open/zh/models/deepseek/deepseek-v4-flash", "https://ai.360.com/open/zh/models"]
 checked_at = "2026-11-13"
 notes = "平台列表数据：contextLength 1000000、maxCompletionTokens 384000（平台原值，十进制）。上游供应商：360智脑、通义千问、deepseek、st、腾讯混元、huaweicloud、火山引擎、tokenmall-cdtx、tokenmall-zqf、tokenmall-zyld。缓存写入未单列时按平台规则『缓存写入按输入单价的 1.25 倍；1 小时缓存写入按输入单价的 2 倍』推导（此处 cache_write 留空）。"

@@ -18,6 +18,9 @@ notes = "思考仅支持开启；reasoning_effort 默认 high 且不支持调整
 reasoning = { supported = true }
 structured_output = true
 
+[limit]
+input = 1_048_576
+
 [cost.text.input]
 price = 0.2991416
 

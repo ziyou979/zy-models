@@ -1,15 +1,12 @@
-# Imported from research/qianfan.json by scripts/import-research.ts (checked 2026-11-12)
-# Source: https://cloud.baidu.com/doc/qianfan/s/rmh4stp0j
-# Source: https://cloud.baidu.com/doc/qianfan/s/wmh4sv6ya
-# Source: https://cloud.baidu.com/doc/qianfan-docs/s/Wm95lyynv
-# Source: https://cloud.baidu.com/doc/qianfan-docs/s/xm95lyys5
-# Source: https://cloud.baidu.com/doc/qianfan-docs/s/6m8r1x5hz
-# 占位: release_date 未公开，占位为核查日 2026-11-12
-# 占位: open_weights 未确认，写 false
-# 占位: temperature/top_p/top_k 为默认值 true/true/false，未核实
+# https://cloud.baidu.com/product/qianfan_home/model_3.html
+# Context and generation limits: https://intl.cloud.baidu.com/en/doc/qianfan/s/7m95lyy43-intl-en
+# Baidu World release on Nov 12 and same-day Qianfan API launch: https://cloud.baidu.com/article/9923544
+# ERNIE-Light-DT-1.0 defaults: temperature [0, 2], top_p (0, 1], no top_k.
+# https://cloud.baidu.com/doc/qianfan/s/6mh4stoyf
 schema = 2
-name = "ERNIE-Light-DT-1.0"
-description = "ERNIE-Light-DT-1.0 by Baidu."
+name = "ERNIE Light DT 1.0"
+description = "Baidu's lightweight reasoning model for long documents, structured text generation and function calls."
+family = "ernie-light-dt"
 open_weights = false
 release_date = "2026-11-12"
 
@@ -26,5 +23,4 @@ top_k = false
 
 [limit]
 context = 1_048_576
-input = 1_048_576
 output = 131_072
