@@ -295,7 +295,7 @@
 - zhipuai/glm-4.5-air limit.context: 上游 131072 / 研究 128000（同一标称值，沿用上游）
 - zhipuai/glm-4.5-air limit.output: 上游 98304 / 研究 96000（同一标称值，沿用上游）
 
-## 新增 provider 模型文件（315）
+## 新增 provider 模型文件（329）
 
 - ai360/360zhinao/360zhinao-pro → base_model 360/360zhinao-pro
 - ai360/360zhinao-turbo-32k-agent → base_model 360/360zhinao-turbo-32k-agent
@@ -499,6 +499,20 @@
 - ppio/xiaomimimo/mimo-v2.6-pro → base_model xiaomi/mimo-v2.6-pro
 - ppio/stepfun/step-5-preview → base_model stepfun/step-5-preview
 - ppio/zai-org/glm-4.6v → base_model zhipuai/glm-4.6v
+- ppio/tencent/hy4-flash → base_model tencent/hy4-flash
+- ppio/zai-org/glm-5.4 → base_model zhipuai/glm-5.4
+- ppio/xiaomimimo/mimo-v2.6-pro-ultraspeed → base_model xiaomi/mimo-v2.6-pro-ultraspeed
+- ppio/qwen/qwen3-vl-plus → base_model alibaba/qwen3-vl-plus
+- ppio/qwen/qwen4-max → base_model alibaba/qwen4-max
+- ppio/inclusionai/ling-3.1-flash → base_model inclusionai/ling-3.1-flash
+- ppio/xiaomimimo/mimo-v2.6-flash → base_model xiaomi/mimo-v2.6-flash
+- ppio/qwen/qwen3.8-27b → base_model alibaba/qwen3.8-27b
+- ppio/qwen/qwen3.8-2.4t-a95b → base_model alibaba/qwen3.8-2.4t-a95b
+- ppio/zai-org/glm-5.1 → base_model zhipuai/glm-5.1
+- ppio/qwen/qwen3.5-27b → base_model alibaba/qwen3.5-27b
+- ppio/qwen/qwen3.5-397b-a17b → base_model alibaba/qwen3.5-397b-a17b
+- ppio/zai-org/glm-5 → base_model zhipuai/glm-5
+- ppio/qwen/qwen3.6-35b-a3b → base_model alibaba/qwen3.6-35b-a3b
 - qianfan/ernie-5.5-flash-preview → base_model baidu/ernie-5.5-flash-preview
 - qianfan/ernie-light-dt-1.0 → base_model baidu/ernie-light-dt-1.0
 - qianfan/ernie-5.1 → base_model baidu/ernie-5.1
