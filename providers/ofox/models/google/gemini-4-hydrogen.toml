@@ -19,7 +19,7 @@ sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google" }
 
 [cost.text.input]
 price = 1.5
-cache = { read = 0.075 }
+cache = { read = 0.075, write = 1.875 }
 
 [cost.text.output]
 price = 7.5

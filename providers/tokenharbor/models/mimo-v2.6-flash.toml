@@ -1,0 +1,35 @@
+# Pricing, context, output and cache:
+# https://tokenharbor.ai/models/mimo-v2.6-flash (accessed 2026-11-28)
+# Toggle: reasoning_effort = none (off)
+# The authenticated /v1/models catalog reports efforts = [] and
+# can_disable = true for this id (checked 2026-12-28): no graded level can
+# be set, and reasoning_effort = "none" turns reasoning off per
+# https://tokenharbor.ai/docs/api/models (the :free id shares this paid
+# id's reasoning). thinking.type is not a Token Harbor supported
+# parameter for this id, so it is not claimed as the toggle wire path.
+# Token Harbor lists text and image input, so the lab's audio and video
+# modalities are dropped here.
+# Cache: automatic prefix caching (catalog supports_prompt_cache and a cache-hit
+# price on the model page); no per-host minimum or TTL is published, so none is
+# claimed.
+schema = 2
+base_model = "xiaomi/mimo-v2.6-flash"
+name = "MiMo V2.6 Flash"
+
+[modalities]
+input = ["text", "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp"]
+output = ["text"]
+
+[capabilities]
+reasoning = { supported = true, toggle = true }
+cache = { implicit = true }
+
+[limit]
+output = 128_000
+
+[cost.text.input]
+price = 0.14
+cache = { read = 0.0028 }
+
+[cost.text.output]
+price = 0.28

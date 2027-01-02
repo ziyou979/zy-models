@@ -1,7 +1,18 @@
-# Sources:
-# - https://api.ofox.ai/v2/models/catalog?search=gemini-4-neon (input $3, output $15, cache read $0.15, audio $3 per MTok; max output 65,536; accessed 2026-11-19)
-# - https://ai.google.dev/gemini-api/docs/whats-new-gemini-4-neon (thinking levels low, medium, high default, xhigh)
-# Reasoning: Google's set for Neon. API layout, cache and structured output follow the Ofox gemini-4-carbon entry.
+# Sources (accessed 2026-12-28):
+# - https://api.ofox.ai/v2/models/catalog?include=provider_price&limit=500 (google/gemini-4-neon, is_deprecated false;
+#   re-listed after prior removal in https://github.com/anomalyco/models.dev/pull/15041; also in https://api.ofox.ai/v1/models.
+#   provider_price override (gemini, is_override true): input $3.15, output $15.75, audio input $3.15, cache read $0.1575,
+#   cache write $3.9375 per MTok, web search $0.0147 per request; list price $3 / $15 / $3 / $0.15 / $3.75 / $0.014.
+#   context_window 1,048,576, max_output_tokens 65,536 (match base_model); thinking levels low, medium, high, xhigh;
+#   implicit caching only; protocols gemini + openai).
+# - https://ofox.ai/models/google/gemini-4-neon
+# - https://ai.google.dev/gemini-api/docs/whats-new-gemini-4-neon
+# Reasoning: multi-model relay, so the lab effort set low/medium/high/xhigh from providers/google/models/gemini-4-neon.toml;
+#   the Ofox catalog confirms the same levels.
+# Layout, tools and flags follow this host's gemini-4-helium and gemini-4-hydrogen (Ofox Gemini native API,
+#   https://ofox.ai/docs/api/gemini/generate-content: systemInstruction, thinkingConfig and tools are request-level and
+#   content roles are user/model, so no mid-conversation flags).
+# Cache: implicit only (Ofox catalog description); cache.write is kept from Ofox's published input_cache_write as ofox.ts syncs it.
 schema = 2
 base_model = "google/gemini-4-neon"
 
@@ -15,11 +26,14 @@ base_url = "https://api.ofox.ai/gemini/v1beta"
 sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google" }
 
 [cost.text.input]
-price = 3
-cache = { read = 0.15 }
+price = 3.15
+cache = { read = 0.1575, write = 3.9375 }
 
 [cost.text.output]
-price = 15
+price = 15.75
 
 [cost.audio.input]
-price = 3
+price = 3.15
+
+[cost.web_search]
+price = 14.7

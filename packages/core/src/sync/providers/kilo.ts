@@ -2,9 +2,27 @@ import { z } from "zod";
 import { describeModel } from "../../describe.js";
 import { inferKimiFamily, ModelFamilyValues } from "../../family.js";
 import type { ExistingModel, SyncProvider, SyncedFullModel, SyncedModel } from "../index.js";
-import { factorBaseModel, resolveCanonicalBaseModel, webSearchPrice, freeFamily } from "./openrouter.js";
+import {
+  factorBaseModel,
+  freeFamily,
+  isPlaceholderOutputLimit,
+  labOutputLimit,
+  resolveCanonicalBaseModel,
+  webSearchPrice,
+} from "./openrouter.js";
 
 const API_ENDPOINT = "https://api.kilo.ai/api/gateway/models";
+
+// Kilo's catalog metadata is stale where the sole upstream rejects disabling thinking:
+// - Cohere Command A+: Kilo lists `opencode.variants.instant` (`enabled: false, effort: "none"`)
+//   and `thinking` (`enabled: true, effort: "high"`), with sole upstream `cohere`
+//   (https://api.kilo.ai/api/gateway/models, accessed 2026-12-28). Cohere's POST /v2/chat rejects
+//   `thinking.type = "disabled"` with HTTP 400 ("thinking must be enabled for this model.") and
+//   its compatibility Chat Completions API rejects `reasoning_effort = "none"` with HTTP 422
+//   ("reasoning_effort 'none' is not supported for this model.", live 2026-12-27).
+const REASONING_OVERRIDES: Record<string, NonNullable<SyncedFullModel["reasoning_options"]>> = {
+  "cohere/command-a-plus": [],
+};
 
 export const KiloModel = z.object({
   id: z.string(),
@@ -35,6 +53,7 @@ export const KiloModel = z.object({
     is_moderated: z.boolean().optional(),
   }),
   supported_parameters: z.array(z.string()),
+  inference_provider_ids: z.array(z.string()).optional(),
   opencode: z
     .object({
       variants: z
@@ -82,7 +101,12 @@ export const kilo = {
     // those would wrongly flip `reasoning`/`tool_call`/`structured_output` to false
     // and strip `reasoning_options`. Leave the authored file untouched instead, and
     // skip the model entirely when we have nothing to preserve.
-    if (isUnavailable(model)) {
+    // A served parameterless route (like juice/juice-1) never downgrades an existing
+    // file that already has tools, reasoning, structured output or temperature on.
+    const current = context.existing(model.id);
+    const downgrades = servedWithoutParameters(model)
+      && [current?.tool_call, current?.reasoning, current?.structured_output, current?.temperature].includes(true);
+    if (isUnavailable(model) || downgrades) {
       const authored = context.authored(model.id);
       return authored === undefined ? undefined : { id: model.id, model: authored as SyncedModel };
     }
@@ -106,9 +130,26 @@ function kiloV2Set(model: KiloModel) {
   };
 }
 
+// Some genuinely served models take no sampling or tool parameters at all
+// (e.g. juice/juice-1, priced $4/$22 with inference_provider_ids: ["juice"],
+// https://api.kilo.ai/api/gateway/models, 2026-12-21).
+function servedWithoutParameters(model: KiloModel) {
+  const prompt = Number(model.pricing.prompt);
+  const completion = Number(model.pricing.completion);
+  return (
+    model.supported_parameters.length === 0 &&
+    Number.isFinite(prompt) &&
+    Number.isFinite(completion) &&
+    prompt >= 0 &&
+    completion >= 0 &&
+    prompt + completion > 0 &&
+    (model.inference_provider_ids ?? []).some((id) => id !== "virtual")
+  );
+}
+
 function isUnavailable(model: KiloModel) {
   return (
-    model.supported_parameters.length === 0 ||
+    (model.supported_parameters.length === 0 && !servedWithoutParameters(model)) ||
     Number(model.pricing.prompt) < 0 ||
     Number(model.pricing.completion) < 0
   );
@@ -162,14 +203,15 @@ export function buildKiloModel(
 ): SyncedModel {
   const params = new Set(model.supported_parameters);
   const name = model.name;
-  const apiDescription = model.description?.replaceAll(/\s+/g, " ").trim();
+  // Kilo lists new rows with an empty description until the upstream copy arrives.
+  const apiDescription = model.description?.replaceAll(/\s+/g, " ").trim() || undefined;
   const input = modalities(model.architecture.input_modalities, ["text"]);
   const output = modalities(model.architecture.output_modalities, ["text"]);
   const prompt = price(model.pricing.prompt);
   const completion = price(model.pricing.completion);
   const reasoning = params.has("reasoning") || params.has("include_reasoning");
   const reasoning_options = reasoning
-    ? KiloReasoningOptions(model.opencode) ?? existing?.reasoning_options
+    ? REASONING_OVERRIDES[model.id] ?? KiloReasoningOptions(model.opencode) ?? existing?.reasoning_options
     : undefined;
   const context = model.top_provider.context_length ?? model.context_length;
   const family = inferFamily(model, name);
@@ -192,12 +234,18 @@ export function buildKiloModel(
         tiers: existing?.cost?.tiers,
       }
     : existing?.cost;
+  const canonical = existing?.base_model ?? baseModel ?? resolveCanonicalBaseModel(model.id);
+  // Like OpenRouter, Kilo lists 90% of the context when the host publishes no output cap; the lab's output is used instead.
+  const catalogOutput = isPlaceholderOutputLimit(model) ? undefined : model.top_provider.max_completion_tokens;
   const limit = {
     context,
     input: existing?.limit?.input,
-    output: model.top_provider.max_completion_tokens ?? existing?.limit?.output ?? context,
+    output: catalogOutput
+      ?? labOutputLimit(canonical, context)
+      ?? model.top_provider.max_completion_tokens
+      ?? existing?.limit?.output
+      ?? context,
   };
-  const canonical = existing?.base_model ?? baseModel ?? resolveCanonicalBaseModel(model.id);
 
   if (canonical !== undefined) {
     return factorBaseModel(

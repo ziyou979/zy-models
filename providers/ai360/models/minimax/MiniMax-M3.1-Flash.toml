@@ -12,9 +12,6 @@ notes = "平台列表数据：contextLength 1000000、maxCompletionTokens 524288
 [capabilities]
 reasoning = { supported = true }
 
-[limit]
-output = 524_288
-
 [cost.text.input]
 price = 0.1495708
 

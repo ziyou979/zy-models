@@ -15,6 +15,7 @@ reasoning = { supported = true, toggle = true, default = { type = "toggle", valu
 structured_output = true
 
 [limit]
+context = 204_800
 input = 73_728
 
 [cost.text.input]

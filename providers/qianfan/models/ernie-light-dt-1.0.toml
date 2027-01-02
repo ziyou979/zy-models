@@ -16,6 +16,9 @@ notes = "thinking 参数可开关（默认值文档未写）；reasoning_effort 
 reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"], default = { type = "effort", value = "max" } }
 structured_output = true
 
+[limit]
+input = 1_048_576
+
 [cost.text.input]
 price = 1.19656639
 

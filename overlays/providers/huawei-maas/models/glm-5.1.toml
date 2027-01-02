@@ -43,7 +43,6 @@ input = "192K"
 output = "128K"
 
 [limit]
-context = 202_752
 input = 196_608
 
 [capabilities.reasoning.default]

@@ -19,6 +19,11 @@ cache_read = 1.2
 value = "high"
 source = "https://www.volcengine.com/docs/ark/deep-thinking"
 
-[capabilities.reasoning.default]
-type = "effort"
-value = "high"
+[cost.text.input]
+price = 0.89742479
+
+[cost.text.input.cache]
+read = 0.17948496
+
+[cost.text.output]
+price = 4.48712397

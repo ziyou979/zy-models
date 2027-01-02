@@ -1,11 +1,19 @@
-# Sources (accessed 2026-11-17):
-# - https://api.ofox.ai/v2/models/catalog?include=provider_price (pricing: provider_price override is effective, is_override = true: input $2, output $10, cache read $0.1, audio $2 per MTok; list price $4/$20 is the pre-discount rate; context 1,048,576, max output 65,536; thinking levels low/medium (default)/high; implicit caching only per the catalog description; protocols openai+gemini)
+# Sources (accessed 2026-12-28):
+# - https://api.ofox.ai/v2/models/catalog?include=provider_price&limit=500 (google/gemini-4-carbon, is_deprecated false;
+#   re-listed after prior removal in https://github.com/anomalyco/models.dev/pull/15041; also in https://api.ofox.ai/v1/models.
+#   provider_price override (gemini, is_override true): input $4.20, output $21.00, audio input $4.20, cache read $0.21,
+#   cache write $5.25 per MTok, web search $0.0147 per request; list price $4 / $20 / $4 / $0.20 / $5 / $0.014.
+#   context_window 1,048,576, max_output_tokens 65,536 (match base_model); thinking levels low, medium (default), high;
+#   implicit caching only; protocols gemini + openai).
 # - https://ofox.ai/models/google/gemini-4-carbon
-# - https://ai.google.dev/gemini-api/docs/pricing#gemini-4-carbon (intro $2 input / $10 output through 2026-11-30, then $4/$20)
-# Reasoning: multi-model relay, so the lab effort set low/medium/high comes from providers/google/models/gemini-4-carbon.toml and the Ofox peer gemini-4-argon.toml. Not probed live (no Ofox key available).
-# Modalities, limits and temperature flags inherit the lab file; the Ofox catalog does not list modalities.
-# Mid-conversation (Ofox Gemini native API, https://ofox.ai/docs/api/gemini/generate-content): systemInstruction, thinkingConfig and tools are request-level and content roles are user/model, so system_updates, effort_updates and tools.updates are false.
-# Cache: implicit only. The Ofox catalog says implicit caching only for this model, and Google rejects explicit caching for Carbon.
+# - https://ai.google.dev/gemini-api/docs/models/gemini-4-carbon
+# Reasoning: multi-model relay, so the lab effort set low/medium/high from providers/google/models/gemini-4-carbon.toml;
+#   the Ofox catalog confirms the same levels.
+# Layout, tools and flags follow this host's gemini-4-helium and gemini-4-hydrogen (Ofox Gemini native API,
+#   https://ofox.ai/docs/api/gemini/generate-content: systemInstruction, thinkingConfig and tools are request-level and
+#   content roles are user/model, so no mid-conversation flags).
+# Cache: implicit only (Ofox catalog description; Google rejects explicit cachedContents for Carbon); cache.write is kept
+#   from Ofox's published input_cache_write as ofox.ts syncs it.
 schema = 2
 base_model = "google/gemini-4-carbon"
 
@@ -19,11 +27,14 @@ base_url = "https://api.ofox.ai/gemini/v1beta"
 sdk = { aisdk = "@ai-sdk/google", opencodeai = "@opencode/ai/providers/google" }
 
 [cost.text.input]
-price = 2
-cache = { read = 0.1 }
+price = 4.2
+cache = { read = 0.21, write = 5.25 }
 
 [cost.text.output]
-price = 10
+price = 21
 
 [cost.audio.input]
-price = 2
+price = 4.2
+
+[cost.web_search]
+price = 14.7

@@ -1,19 +1,34 @@
-# China-site list CNY → USD: list_price / tax_rate * FX (accessed 2026-08-26).
-# Source USD/1k tokens: input 0.000834, output 0.002501, cache hit 0.000042.
-# Catalog is USD / million tokens (×1000).
-# Toggle: thinking.type = enabled|disabled (default disabled)
-# Effort: reasoning_effort = none|high
-# https://cloud.tencent.com/document/product/1823/130055
-# https://cloud.tencent.com/document/product/1823/131208
+# Imported from research/tencent-tokenhub.json by scripts/import-research.ts (checked 2026-11-12)
+# Source: https://cloud.tencent.com/document/product/1823/130051
+# Source: https://cloud.tencent.com/document/product/1823/130055
+# Source: https://cloud.tencent.com/document/product/1823/131208
+# Source: https://cloud.tencent.com/document/product/1823/132252
+# Prices: CNY per 1M tokens from the official pricing page, converted to USD (rate 6.685797 CNY/USD, 2026-11-12, https://open.er-api.com/v6/latest/USD).
+# CNY: input 6, output 18, cache_read 0.3
 schema = 2
 base_model = "tencent/hy4-preview"
+status = "beta"
+sources = ["https://cloud.tencent.com/document/product/1823/130051", "https://cloud.tencent.com/document/product/1823/130055", "https://cloud.tencent.com/document/product/1823/131208", "https://cloud.tencent.com/document/product/1823/132252"]
+checked_at = "2026-11-12"
 
 [capabilities]
-reasoning = { supported = true, toggle = true, effort = ["none", "high"] }
+reasoning = { supported = true, toggle = true, effort = ["high"], default = { type = "effort", value = "high" } }
+structured_output = true
 
 [cost.text.input]
-price = 0.834
-cache = { read = 0.042 }
+price = 0.89742479
+
+[cost.text.input.cache]
+read = 0.04487124
 
 [cost.text.output]
-price = 2.501
+price = 2.69227438
+
+[cost_cny]
+input = 6
+output = 18
+cache_read = 0.3
+
+[reasoning_default]
+value = "high"
+source = "https://cloud.tencent.com/document/product/1823/131208"

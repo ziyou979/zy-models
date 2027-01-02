@@ -1,25 +1,26 @@
-# Prices: China pricing page https://siliconflow.cn/pricing (CNY per 1M tokens, accessed 2026-10-21),
-# converted to USD and rounded to 8 decimals. CNY→USD rate: 6.691314, 2026-10-21,
-# source: https://open.er-api.com/v6/latest/USD
+# Imported from research/siliconflow.json by scripts/import-research.ts (checked 2026-11-12)
+# Source: https://www.siliconflow.cn/pricing
+# Source: https://www.siliconflow.cn/models
+# Prices: CNY per 1M tokens from the official pricing page, converted to USD (rate 6.685797 CNY/USD, 2026-11-12, https://open.er-api.com/v6/latest/USD).
 # CNY: input 0.7, output 2.1
-# family: kept from the v1 file because the lab has none on dev (the lab fix is in the SiliconFlow PR #10794).
 schema = 2
 base_model = "stepfun/step-3.5-flash"
-base_model_omit = ["limit.input"]
-name = "stepfun-ai/Step-3.5-Flash"
-description = "StepFun flash model for efficient multimodal reasoning, coding, and tool use"
-family = "step-flash"
+sources = ["https://www.siliconflow.cn/pricing", "https://www.siliconflow.cn/models"]
+checked_at = "2026-11-12"
+notes = "参数规模（官方页 size 字段，单位 B）：196"
 
 [capabilities]
 reasoning = { supported = true }
-structured_output = true
 
 [limit]
-context = 262_000
-output = 262_000
+context = 262_144
 
 [cost.text.input]
-price = 0.10461323
+price = 0.10469956
 
 [cost.text.output]
-price = 0.3138397
+price = 0.31409868
+
+[cost_cny]
+input = 0.7
+output = 2.1
