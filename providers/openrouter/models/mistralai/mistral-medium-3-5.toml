@@ -9,6 +9,10 @@ description = "Mistral model for multilingual chat, reasoning, and tool-assisted
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["none", "high"] }
 structured_output = true
+batch = true
+
+[limit]
+output = 209_715
 
 [api.chat-completions]
 
@@ -20,6 +24,11 @@ sdk = { aisdk = "@ai-sdk/anthropic", opencodeai = "@opencode/ai/providers/anthro
 
 [cost.text.input]
 price = 1.5
+cache = { read = 0.15 }
 
 [cost.text.output]
 price = 7.5
+
+[[cost.multipliers]]
+when = { batch = { equals = true } }
+factor = { text = 0.5 }

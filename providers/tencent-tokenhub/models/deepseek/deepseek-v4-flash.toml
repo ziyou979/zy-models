@@ -5,7 +5,7 @@
 # Prices: CNY per 1M tokens from the official pricing page, converted to USD (rate 6.685797 CNY/USD, 2026-11-12, https://open.er-api.com/v6/latest/USD).
 # CNY: input 2, output 8, cache_read 0.04
 schema = 2
-base_model = "deepseek/deepseek-v4.1-flash-1017"
+base_model = "deepseek/deepseek-v4.1-flash-1214"
 aliases = ["deepseek-v4-flash-202605", "deepseek/deepseek-v4-flash-0731"]
 sources = ["https://cloud.tencent.com/document/product/1823/130051", "https://cloud.tencent.com/document/product/1823/130055", "https://cloud.tencent.com/document/product/1823/131208"]
 checked_at = "2026-11-12"

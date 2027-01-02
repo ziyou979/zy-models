@@ -55,7 +55,33 @@ test("Mistral sync is registered for direct and hourly runs", () => {
   expect(providers.mistral).toBe(mistral);
   expect(groups.direct).toContain("mistral");
   expect(mistral.skipCreates).toBe(true);
+  expect(mistral.trackMissingModels).toBe(false);
   expect(mistral.deleteMissing).toBe(false);
+});
+
+test("omits the model ID when a reasoning_effort probe throws", async () => {
+  const warnings: string[] = [];
+  const origWarn = console.warn;
+  console.warn = (...args: unknown[]) => {
+    warnings.push(args.map(String).join(" "));
+  };
+  try {
+    const fetcher = (async (input: Parameters<typeof fetch>[0]) => {
+      if (String(input).endsWith("/models")) {
+        return Response.json({
+          object: "list",
+          data: [model({ id: "example-internal-model", name: "example-internal-model", aliases: [] })],
+        });
+      }
+      throw new Error("network reset");
+    }) as typeof fetch;
+    await fetchMistralModels("test-key", fetcher);
+  } finally {
+    console.warn = origWarn;
+  }
+  expect(warnings).toHaveLength(1);
+  expect(warnings[0]).toContain("network reset");
+  expect(warnings[0]).not.toContain("example-internal-model");
 });
 
 test("fetches /v1/models with MISTRAL_API_KEY and fails without one", async () => {
@@ -192,6 +218,18 @@ test("removes image input when Mistral no longer reports vision", () => {
   expect(synced).toMatchObject({
     attachment: true,
     modalities: { input: ["text", "audio"] },
+  });
+});
+
+test("keeps GLM-5.4 image input when Mistral reports vision", () => {
+  const synced = buildMistralModel(
+    model({ id: "zai-glm-5-4", name: "zai-glm-5-4", aliases: [] }),
+    { ...existingSmall, attachment: true, modalities: { input: ["text", "image"], output: ["text"] } },
+  );
+
+  expect(synced).toMatchObject({
+    attachment: true,
+    modalities: { input: ["text", "image"], output: ["text"] },
   });
 });
 

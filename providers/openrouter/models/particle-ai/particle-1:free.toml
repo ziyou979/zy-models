@@ -1,25 +1,19 @@
+# Mid-conversation (Chat Completions): system_updates on [api.chat-completions]. Its sole endpoint
+# is Particle AI (particle-ai/fp8, https://openrouter.ai/api/v1/models/particle-ai/particle-1:free/endpoints,
+# accessed 2026-12-28), the same sole endpoint as particle-ai/particle-1.toml (live-probed 2026-12-18).
+# Per API: system_updates on [api.chat-completions] only; Responses and Messages are untested.
 schema = 2
+base_model = "particle-ai/particle-1"
 name = "Particle-1 (free)"
 description = "Multimodal reasoning model for visual analysis, planning, and tool use"
-family = "particle"
-open_weights = false
-release_date = "2026-10-28"
-
-[modalities]
-input = ["text", "image"]
-output = ["text"]
 
 [capabilities]
-tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] }
 structured_output = true
-temperature = true
-
-[limit]
-context = 1_048_576
-output = 131_072
+tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 
 [api.chat-completions]
+capabilities = { system_updates = true }
 
 [api.responses]
 sdk = { aisdk = "@ai-sdk/openai", opencodeai = "@opencode/ai/providers/openai-compatible/responses" }

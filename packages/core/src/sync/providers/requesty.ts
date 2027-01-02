@@ -29,9 +29,15 @@ const TOKENS_PER_MILLION = 1_000_000;
 const PRICE_DECIMALS = 1_000_000;
 // Documented shared values; xhigh is model-specific and not in the catalog API.
 const REASONING_EFFORTS = ["none", "low", "medium", "high", "max"] as const;
+const VERTEX_PREFIX = /^vertex\//;
 const REGION_SUFFIX = /@[a-z0-9-]+$/i;
 const ANTHROPIC_DOT_ZERO = /^claude-(?:opus|sonnet|haiku)-\d+$/;
 const canonicalNameByID = new Map<string, string>();
+// Catalog rows that aren't models, skipped without a notice or issue.
+// requesty-free is a $0 router alias: its catalog row
+// (https://router.requesty.ai/v1/models/managed) has no prices and currently
+// routes to NVIDIA Nemotron 3.5 Lightning 30B-A3B under NVIDIA's API trial terms.
+const IGNORED_MODELS = new Set(["requesty-free"]);
 
 // ========================================
 // Schemas
@@ -63,6 +69,7 @@ export const RequestyModel = z
         supports_reasoning: z.boolean().default(false),
         supports_tool_calling: z.boolean().default(false),
         supports_output_json_schema: z.boolean().default(false),
+        supports_system_mid_conversation: z.boolean().nullish(),
     })
     .passthrough();
 
@@ -104,6 +111,7 @@ export function buildRequestyModel(
         // instead of the context-window fallback, unless the lab's exceeds the
         // context this route serves.
         const labOutput = (modelMetadata(canonical).limit as { output?: number } | undefined)?.output;
+        const labReasons = (modelMetadata(canonical) as { reasoning?: boolean }).reasoning === true;
         const factoredLimit = model.max_output_tokens <= 0 && labOutput !== undefined && labOutput <= context
             ? { context }
             : limit;
@@ -113,10 +121,13 @@ export function buildRequestyModel(
                 // A hand-linked route keeps its curated display name (e.g. a
                 // context-limited variant); factorBaseModel drops it when it
                 // equals the lab's.
-                name: regionVariantName(model.id, canonical)
+                name: variantName(model.id, canonical)
                     ?? (resolved === undefined ? existing?.name : undefined),
-                reasoning,
-                reasoning_options: reasoningOptions(reasoning),
+                // supports_reasoning says whether this route takes
+                // reasoning_effort, not whether the model thinks: a lab
+                // model that reasons keeps reasoning, with no caller control.
+                reasoning: reasoning || labReasons,
+                reasoning_options: !reasoning && labReasons ? [] : reasoningOptions(reasoning),
                 tool_call: toolCall,
                 structured_output: structuredOutput,
                 status: existing?.status,
@@ -152,7 +163,7 @@ export function buildRequestyModel(
 }
 
 export function resolveRequestyBaseModel(id: string) {
-    const bare = id.replace(REGION_SUFFIX, "");
+    const bare = id.replace(REGION_SUFFIX, "").replace(VERTEX_PREFIX, "");
     return (
         resolveModelMetadataBaseModel(bare) ??
         (bare.startsWith("claude-")
@@ -164,13 +175,18 @@ export function resolveRequestyBaseModel(id: string) {
     );
 }
 
-function regionVariantName(id: string, baseModel: string) {
+function variantName(id: string, baseModel: string) {
+    const host = VERTEX_PREFIX.test(id) ? "Vertex" : undefined;
     const region = REGION_SUFFIX.exec(id)?.[0].slice(1);
-    if (region === undefined) return undefined;
+    if (host === undefined && region === undefined) return undefined;
 
     const canonicalName = canonicalModelName(baseModel);
     if (canonicalName === undefined) return id;
-    return `${canonicalName} (${region.toUpperCase()})`;
+    const qualifiers = [
+        ...(host === undefined ? [] : [host]),
+        ...(region === undefined ? [] : [region.toUpperCase()]),
+    ];
+    return `${canonicalName} (${qualifiers.join(", ")})`;
 }
 
 function canonicalModelName(baseModel: string) {
@@ -287,9 +303,21 @@ export const requesty = {
         return RequestyResponse.parse(raw).data;
     },
     translateModel(model, context) {
+        if (IGNORED_MODELS.has(model.id)) return undefined;
+        const systemUpdates = model.supports_system_mid_conversation;
         return {
             id: model.id,
             model: buildRequestyModel(model, context.existing(model.id)),
+            // The catalog owns system_updates: true is written, false removes
+            // it, and a row without the field leaves the file's value.
+            v2Set: systemUpdates == null
+                ? undefined
+                : { "capabilities.system_updates": systemUpdates ? true : undefined },
+            // A route can sit on another backend than its predecessor (Qwen4
+            // Max is served via Fireworks), so a stated false isn't inherited.
+            unsupported: systemUpdates === false
+                ? ["capabilities.system_updates"]
+                : undefined,
         };
     },
 } satisfies SyncProvider<RequestyModel>;

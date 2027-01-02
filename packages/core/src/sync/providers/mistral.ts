@@ -24,6 +24,9 @@ const DEPRECATED_IDS = new Set([
   "magistral-medium-latest",
   // Mistral Large 3 (https://docs.mistral.ai/models/mistral-large-3-25-12): deprecated 2026-10-31, retires 2027-04-30.
   "mistral-large-2512",
+  // Codestral 25.08 (https://docs.mistral.ai/models/codestral-25-08): deprecated 2026-11-30, retires 2026-12-31.
+  "codestral-2508",
+  "codestral-latest",
 ]);
 
 const MistralCapabilities = z.object({
@@ -67,8 +70,10 @@ export const mistral = {
   name: "Mistral",
   modelsDir: "providers/mistral/models",
   skipCreates: true,
-  // /v1/models is scoped to the API key's workspace and drops retired models,
-  // so absence is not a safe removal signal.
+  // /v1/models is scoped to the API key's workspace (so it can include
+  // non-public or early-access IDs) and drops retired models, so absence is
+  // not a safe removal signal.
+  trackMissingModels: false,
   deleteMissing: false,
   sourceID(model) {
     // Every alias is listed as its own row. Report each model once, under the
@@ -79,7 +84,6 @@ export const mistral = {
     if (ids.length === 0) return [];
     return [
       `${ids.length} Mistral chat models were not created because /v1/models does not expose pricing, output limits, or reasoning controls.`,
-      `Skipped remote IDs: ${ids.map((id) => `\`${id}\``).join(", ")}`,
     ];
   },
   missingNotice(paths) {
@@ -189,7 +193,7 @@ async function probeReasoningEfforts(model: string, key: string, fetcher: typeof
     const body = await response.json() as { message?: unknown };
     return typeof body.message === "string" ? parseSupportedEfforts(body.message) : undefined;
   } catch (error) {
-    console.warn(`Mistral reasoning_effort probe failed for ${model}: ${error instanceof Error ? error.message : String(error)}`);
+    console.warn(`Mistral reasoning_effort probe failed: ${error instanceof Error ? error.message : String(error)}`);
     return undefined;
   }
 }

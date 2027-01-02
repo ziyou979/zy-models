@@ -1,46 +1,48 @@
-# Imported from research/tencent-tokenhub.json by scripts/import-research.ts (checked 2026-11-12)
-# Source: https://cloud.tencent.com/document/product/1823/130051
-# Source: https://cloud.tencent.com/document/product/1823/130055
-# Prices: CNY per 1M tokens from the official pricing page, converted to USD (rate 6.685797 CNY/USD, 2026-11-12, https://open.er-api.com/v6/latest/USD).
-# CNY: input 9, output 27, cache_read 0.3
+# Pricing (USD per million tokens, intl list price, accessed 2026-11-24):
+#   https://intl.cloud.tencent.com/document/product/1300/78937 (input 0.66, output 1.98, cache hit 0.022; doubled at peak).
+#   China list: https://cloud.tencent.com/document/product/1823/130055
+# Peak: Mon-Fri 09:00-12:00 and 14:00-18:00 Beijing time (UTC 01:00-04:00, 06:00-10:00), by request receipt time.
+# Availability and limits: https://cloud.tencent.com/document/product/1823/130051 (updated 2026-11-17)
+# Tencent id deepseek-v4-pro-0813; documented upstream version: DeepSeek-V4-Pro-0813.
+# Implicit cache: https://cloud.tencent.com/document/product/1823/131410; no cache-write price is published.
+# Controls (same as the Tencent Token Plan and DeepSeek entries for this model):
+#   Toggle: thinking.type = enabled|disabled (default enabled)
+#   Effort: reasoning_effort = low|high|max
+# Reasoning guide: https://cloud.tencent.com/document/product/1823/131208 (updated 2026-11-16)
+# Mid-conversation: system_updates left out. Tencent lists this id in its own row with no 原厂直供 (vendor-direct) mark, separate
+#   from the DeepSeek-served deepseek/* rows (model list https://cloud.tencent.com/document/product/1823/130051, price list 130055 and
+#   protocol overview 130079, checked 2026-12-17), so DeepSeek's API behavior can't be assumed to carry over. Tencent doesn't document
+#   where this deployment puts a late system message, and its Chat Completions field reference gives the order as system (optional) →
+#   user → assistant → user (https://cloud.tencent.com/document/product/1823/135872, Messages 参数). No TokenHub key to check it live.
+#   Either way the flag stays out: DeepSeek itself moves a late system message to the top on V4-Pro (providers/deepseek/models/deepseek-v4-pro.toml).
+# Web search: TokenHub Web Search (Guangzhou region; requires plugin activation) supports this model
+#   (https://intl.cloud.tencent.com/document/product/1300/87229, published 2026-12-18; CN matrix:
+#   https://cloud.tencent.com/document/product/1823/132358). Priced per 1,000 searches on the intl pricing page
+#   (https://intl.cloud.tencent.com/document/product/1300/78937, updated 2026-12-21): Standard Edition (default when
+#   search_source is omitted) USD 1.68 / 1,000 requests (CNY 12); Lite (search_source = "lite") USD 0.98 / 1,000
+#   requests (CNY 7).
 schema = 2
 base_model = "deepseek/deepseek-v4-pro-0813"
-sources = ["https://cloud.tencent.com/document/product/1823/130051", "https://cloud.tencent.com/document/product/1823/130055"]
-checked_at = "2026-11-12"
-notes = "平台转售版。另有 deepseek-v4-pro（旧版，统一价 12/24/缓存 1，深度思考默认 high，可选 low/high/max/none）。"
 
 [capabilities]
-reasoning = { supported = true }
+reasoning = { supported = true, toggle = true, effort = ["low", "high", "max"] }
 structured_output = true
+top_k = false
+cache = { implicit = true }
 
-[limit]
-context = 1_048_576
-input = 1_048_576
-output = 393_216
+[api.chat-completions]
+compatibility = { reasoning_field = "reasoning_content" }
 
 [cost.text.input]
-price = 1.34613719
-
-[cost.text.input.cache]
-read = 0.04487124
+price = 0.66
+cache = { read = 0.022 }
 
 [cost.text.output]
-price = 4.03841158
+price = 1.98
 
-[cost_cny]
-input = 9
-output = 27
-cache_read = 0.3
-off_peak = "DeepSeek 峰谷计费：北京时间工作日 9:00–12:00、14:00–18:00 为高峰，其余及周末全天为空闲；按服务端接收请求时间判定。主价格字段填空闲时段价。 （导入时已统一：主字段为标准/高峰价，闲时价见 tiers。）"
+[cost.web_search]
+price = 1.68
 
-[[cost_cny.tiers]]
-when = "空闲时段"
-input = 4.5
-output = 13.5
-cache_read = 0.15
-
-[[cost_cny.tiers]]
-when = "高峰时段"
-input = 9
-output = 27
-cache_read = 0.3
+[[cost.multipliers]]
+when = { utc_days = { in = ["mon", "tue", "wed", "thu", "fri"] }, any = [{ all = [{ utc_hours = { gte = "01:00" } }, { utc_hours = { lt = "04:00" } }] }, { all = [{ utc_hours = { gte = "06:00" } }, { utc_hours = { lt = "10:00" } }] }] }
+factor = { text = 2 }

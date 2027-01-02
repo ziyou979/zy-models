@@ -13,9 +13,6 @@ notes = "is_tiered_billing=true；顶层 input/output 为 API 顶层 pricing 字
 reasoning = { supported = true }
 structured_output = true
 
-[limit]
-context = 131_072
-
 [cost.text.input]
 price = 0.2991416
 

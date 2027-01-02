@@ -30,6 +30,7 @@ const AnthropicModel = z.object({
       xhigh: CapabilitySupport.optional(),
       max: CapabilitySupport.optional(),
     }).passthrough().optional(),
+    batch: CapabilitySupport.optional(),
     image_input: CapabilitySupport.optional(),
     pdf_input: CapabilitySupport.optional(),
     structured_outputs: CapabilitySupport.optional(),
@@ -78,6 +79,8 @@ export const anthropic = {
   id: "anthropic",
   name: "Anthropic",
   modelsDir: "providers/anthropic/models",
+  // /v1/models is account-scoped and can include non-public or early-access IDs.
+  trackMissingModels: false,
   sourceID(model) {
     return model.id;
   },
@@ -85,7 +88,6 @@ export const anthropic = {
     if (ids.length === 0) return [];
     return [
       `${ids.length} Anthropic models were not created because no matching canonical models/anthropic metadata entry exists.`,
-      `Skipped remote IDs: ${ids.map((id) => `\`${id}\``).join(", ")}`,
     ];
   },
   async fetchModels() {
@@ -110,13 +112,13 @@ export const anthropic = {
     const existing = context.existing(model.id);
     if (existing !== undefined) {
       const baseModel = context.authored(model.id)?.base_model;
-      return withToggleHeader(model, { id: model.id, model: buildAnthropicModel(model, existing, baseModel) });
+      return withBatchSupport(model, withToggleHeader(model, { id: model.id, model: buildAnthropicModel(model, existing, baseModel) }));
     }
 
     const baseModel = `anthropic/${model.id}`;
     if (!existsSync(path.join(METADATA_DIR, `${model.id}.toml`))) return undefined;
     const canonical = model.canonical_id === undefined ? undefined : context.existing(model.canonical_id);
-    return withToggleHeader(model, { id: model.id, model: buildAnthropicModel(model, canonical, baseModel) });
+    return withBatchSupport(model, withToggleHeader(model, { id: model.id, model: buildAnthropicModel(model, canonical, baseModel) }));
   },
 } satisfies SyncProvider<AnthropicSourceModel>;
 
@@ -135,6 +137,11 @@ function withToggleHeader(
 ): { id: string; model: SyncedModel; header?: string } {
   const toggle = translated.model.reasoning_options?.some((option) => option.type === "toggle");
   return toggle ? { ...translated, header: toggleHeader(model) } : translated;
+}
+
+// A new file inherits batch support from its predecessor unless the Models API says the model has none.
+function withBatchSupport<T extends object>(model: AnthropicModel, translated: T): T & { unsupported?: string[] } {
+  return model.capabilities.batch?.supported === false ? { ...translated, unsupported: ["capabilities.batch"] } : translated;
 }
 
 async function fetchAllModels(key: string) {
@@ -182,7 +189,7 @@ async function fetchAliases(key: string, models: AnthropicModel[]) {
     });
     if (response.status === 404) return undefined;
     if (!response.ok) {
-      throw new Error(`Anthropic model alias request failed for ${id}: ${response.status} ${response.statusText}`);
+      throw new Error(`Anthropic model alias request failed: ${response.status} ${response.statusText}`);
     }
     const model = AnthropicModel.parse(await response.json());
     return { ...model, id, canonical_id: model.id };

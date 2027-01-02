@@ -12,7 +12,3 @@ cache_read = 0.23
 [reasoning_default]
 value = "max"
 source = "https://www.volcengine.com/docs/ark/deep-thinking"
-
-[capabilities.reasoning.default]
-type = "effort"
-value = "max"
